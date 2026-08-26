@@ -1,10 +1,30 @@
 import {useState} from 'react';
+import {login} from "../../api/auth.js";
+import {useAuth} from "../../context/AuthContext.jsx";
+import {useNavigate} from "react-router-dom";
 
 function LoginPage() {
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
     const [isLoading, setIsLoading] = useState(false)
-    const [error, setError] = useState("kkasjs")
+    const [error, setError] = useState("")
+    const {setAccessToken} = useAuth()
+    const navigate = useNavigate()
+
+    async function handleLogin() {
+        setIsLoading(true)
+        setError("")
+
+        try {
+            const data = await login(email, password)
+            setAccessToken(data.data.accessToken)
+            navigate("/dashboard")
+        } catch (error) {
+            setError(error.message)
+        } finally {
+            setIsLoading(false)
+        }
+    }
 
     return (
         <div className="flex items-center justify-center min-h-screen ">
@@ -39,8 +59,7 @@ function LoginPage() {
             </div>
 
             <button
-                type="button"
-                className="w-full border border-gray-500 rounded-md px-3 py-2"> 
+                type="button" className="w-full border border-gray-500 rounded-md px-3 py-2" onClick={handleLogin}> 
                 {isLoading ? "Cargando..." : "Ingresar" }
             </button>
 
